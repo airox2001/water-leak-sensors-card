@@ -1,7 +1,7 @@
-# Water Leak Card
+# Water Leak Sensors Card
 
-[![Release](https://img.shields.io/github/v/release/airox2001/water-leak-card)](https://github.com/airox2001/water-leak-card/releases)
-[![License: MIT](https://img.shields.io/github/license/airox2001/water-leak-card)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/airox2001/water-leak-sensors-card)](https://github.com/airox2001/water-leak-sensors-card/releases)
+[![License: MIT](https://img.shields.io/github/license/airox2001/water-leak-sensors-card)](LICENSE)
 
 A Home Assistant card that watches **every water leak sensor of the house** in one place. Each sensor gets
 its own little room with a floor: all calm while it is dry, a **puddle that spreads** with ripples and drops
@@ -9,7 +9,7 @@ when water is found. It shows how long ago the leak started, the **batteries**, 
 **offline**, and it can **shut off the water** with your main valve. It comes in **four styles**:
 futuristic, industrial, sport and retro.
 
-![Water Leak Card in its four styles](images/styles.png)
+![Water Leak Sensors Card in its four styles](images/styles.png)
 
 *Italiano più sotto ⬇️*
 
@@ -46,19 +46,33 @@ futuristic, industrial, sport and retro.
 
 ## Installation
 
-**Home Assistant Marketplace (2026.11 and newer):** Settings → Marketplace, search for *Water Leak Card* and install it.
-If it is not in the catalog yet, use **Add from link** with `https://github.com/airox2001/water-leak-card` (type: Dashboard).
+**Home Assistant Marketplace (2026.11 and newer):** Settings → Marketplace, search for *Water Leak Sensors Card* and install it.
+If it is not in the catalog yet, use **Add from link** with `https://github.com/airox2001/water-leak-sensors-card` (type: Dashboard).
 
-**HACS (2026.10 and older):** HACS → ⋮ → Custom repositories → `https://github.com/airox2001/water-leak-card`, category **Dashboard**, then install *Water Leak Card*.
+**HACS (2026.10 and older):** HACS → ⋮ → Custom repositories → `https://github.com/airox2001/water-leak-sensors-card`, category **Dashboard**, then install *Water Leak Sensors Card*.
 
-**Manual:** copy `water-leak-card.js` to `/config/www/` and add the resource `/local/water-leak-card.js` (JavaScript module) in Settings → Dashboards → Resources.
+**Manual:** copy `water-leak-sensors-card.js` to `/config/www/` and add the resource `/local/water-leak-sensors-card.js` (JavaScript module) in Settings → Dashboards → Resources.
+
+## Upgrading from 1.x (Water Leak Card)
+
+Version 2.0.0 renames the card from **Water Leak Card** to **Water Leak Sensors Card**, because the name
+`water-leak-card` belongs to another card in the HACS catalog. The old name is **not** kept as an alias,
+so existing dashboards must be updated once:
+
+1. **Change the type** in every card: `type: custom:water-leak-card` → `type: custom:water-leak-sensors-card`.
+   All other options stay exactly the same.
+2. **Reinstall from the new repository:** in HACS / Marketplace remove *Water Leak Card* (old repository
+   `airox2001/water-leak-card`) and install *Water Leak Sensors Card*. Until it is in the catalog, add it as a
+   custom repository with the new URL `https://github.com/airox2001/water-leak-sensors-card` (category **Dashboard**).
+3. **Manual install only:** the file and the resource change too: `/local/water-leak-card.js` →
+   `/local/water-leak-sensors-card.js`. Remove the old resource, add the new one, then reload the browser.
 
 ## Configuration
 
 The card is set up in YAML. In a dashboard: Add card → Manual, then paste:
 
 ```yaml
-type: custom:water-leak-card
+type: custom:water-leak-sensors-card
 style: futuristic        # futuristic, industrial, sport, retro
 lang: en                 # it (default) or en
 sensors:
@@ -94,7 +108,7 @@ If you pick the card from the card list instead, it starts with up to four of yo
 ### Full example
 
 ```yaml
-type: custom:water-leak-card
+type: custom:water-leak-sensors-card
 style: retro
 lang: en
 name: Water leak guard
@@ -140,7 +154,7 @@ While the valve is `opening` or `closing` the card says *Moving*; if it is unava
 ### Demo mode
 
 ```yaml
-type: custom:water-leak-card
+type: custom:water-leak-sensors-card
 style: sport
 lang: en
 demo: true
@@ -160,14 +174,14 @@ type: grid
 columns: 2
 square: false
 cards:
-  - type: custom:water-leak-card
+  - type: custom:water-leak-sensors-card
     name: Kitchen
     style: futuristic
     lang: en
     sensors:
       - binary_sensor.dishwasher_leak
       - binary_sensor.kitchen_sink_leak
-  - type: custom:water-leak-card
+  - type: custom:water-leak-sensors-card
     name: Laundry
     style: industrial
     lang: en
@@ -195,7 +209,7 @@ cards:
 Scheda per Home Assistant che tiene d'occhio **tutti i sensori antiallagamento di casa** in un colpo
 d'occhio, in **quattro stili**: futuristico, industriale, sport e retrò.
 
-![Water Leak Card nei quattro stili, con le scritte in italiano](images/styles-it.png)
+![Water Leak Sensors Card nei quattro stili, con le scritte in italiano](images/styles-it.png)
 
 **Cosa mostra**
 
@@ -206,14 +220,22 @@ d'occhio, in **quattro stili**: futuristico, industriale, sport e retrò.
 - Con `demo: true` fa vedere una perdita finta in un giro di 24 secondi (per i video), senza mai comandare niente
 - Toccando una casella si aprono i dettagli del sensore in Home Assistant
 
-**Installazione:** Impostazioni → Marketplace, cerca *Water Leak Card* e installala.
-Se non c'è ancora, aggiungila da link (**Add from link**) con `https://github.com/airox2001/water-leak-card` (tipo: Dashboard).
+**Installazione:** Impostazioni → Marketplace, cerca *Water Leak Sensors Card* e installala.
+Se non c'è ancora, aggiungila da link (**Add from link**) con `https://github.com/airox2001/water-leak-sensors-card` (tipo: Dashboard).
 Con HACS (Home Assistant 2026.10 e precedenti): HACS → ⋮ → Repository personalizzati, stesso link, categoria **Dashboard**.
+
+**Aggiornare dalla 1.x (Water Leak Card):** dalla versione 2.0.0 la scheda si chiama **Water Leak Sensors Card**
+(il nome `water-leak-card` appartiene a un'altra scheda del catalogo HACS) e il vecchio nome non funziona più:
+
+1. In ogni scheda cambia il tipo: `type: custom:water-leak-card` → `type: custom:water-leak-sensors-card`; le altre opzioni restano uguali.
+2. In HACS / Marketplace rimuovi *Water Leak Card* e installa *Water Leak Sensors Card*; finché non è nel catalogo
+   aggiungila come repository personalizzato con `https://github.com/airox2001/water-leak-sensors-card` (categoria **Dashboard**).
+3. Solo installazione manuale: la risorsa cambia da `/local/water-leak-card.js` a `/local/water-leak-sensors-card.js`.
 
 **Configurazione:** nella dashboard Aggiungi scheda → Manuale, poi incolla:
 
 ```yaml
-type: custom:water-leak-card
+type: custom:water-leak-sensors-card
 style: retro             # futuristic, industrial, sport, retro
 valve: valve.acqua_generale
 sensors:
