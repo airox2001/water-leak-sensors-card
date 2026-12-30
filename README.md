@@ -200,7 +200,7 @@ cards:
 - Works with [card-mod](https://github.com/thomasloven/lovelace-card-mod): your styles are kept when the card redraws.
 - The tiles, the emblem and the valve button can also be reached with the keyboard (Tab, then Enter or Space).
 - With *Reduce motion* turned on in the system, the animations stop.
-- The fonts (Orbitron, Rajdhani and Righteous) come from Google Fonts. Without internet the card uses the system fonts.
+- The fonts (Orbitron, Rajdhani and Righteous) are built into the card: it works offline, see [Fonts](#fonts).
 
 ---
 
@@ -250,6 +250,11 @@ sensors:
 Le scritte sono in italiano; con `lang: en` diventano in inglese. Le altre opzioni (`name`, `battery_low`,
 `demo` e, per ogni sensore, `name`, `icon`, `battery`) sono nelle tabelle più sopra.
 
+## Fonts
+
+The card works fully offline: it makes no request to Google Fonts or any other server.
+The Orbitron, Rajdhani and Righteous fonts (latin subset) are embedded in `water-leak-sensors-card.js`. They are licensed under the SIL Open Font License 1.1, see [OFL.txt](OFL.txt).
+
 ## License
 
-MIT
+MIT (code), see [LICENSE](LICENSE). The embedded fonts: SIL Open Font License 1.1, see [OFL.txt](OFL.txt).
