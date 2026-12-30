@@ -1,6 +1,6 @@
 /* Water Leak Sensors Card — every leak sensor of the house on its own floor tile: dry pulse, spreading puddle with ripples and alarm when water is found.
  * Styles: futuristic, industrial, sport, retro. Battery per sensor, offline sensors, optional water valve (double tap), demo loop for videos. */
-const WLC_VERSION = "2.0.1";
+const WLC_VERSION = "2.0.2";
 // Fonts embedded in the file (no network request): Orbitron (variable, 400-900), Rajdhani 500/700 and Righteous 400, latin subset, woff2 as served by Google Fonts.
 // Orbitron: Copyright 2018 The Orbitron Project Authors (https://github.com/theleagueof/orbitron), Reserved Font Name "Orbitron".
 // Rajdhani: Copyright (c) 2014, Indian Type Foundry. Righteous: Copyright (c) 2011 by Brian J. Bonislawsky DBA Astigmatic (AOETI), Reserved Font Name "Righteous".
@@ -138,7 +138,7 @@ function wlScene(st,P,r,now){
   return s+`<g transform="translate(104 79)"><ellipse cy="3" rx="10" ry="3.2" fill="#000" opacity=".3"/><path d="M-8.5 0v2.4a8.5 2.9 0 0 0 17 0V0" fill="${P.pb}" stroke="${P.ps}" stroke-width=".6"/><ellipse rx="8.5" ry="2.9" fill="${P.pt}" stroke="${P.ps}" stroke-width=".6"/><circle class="led" cy="-.2" r="1.7" fill="${col}"${k==='o'?'':` style="filter:drop-shadow(0 0 2px ${col})"`}/></g>`;
 }
 
-/* ---- the status emblem: one per style ---- */
+/* the status emblem: one per style */
 const WLC_EM = {
   futuristic(lv,c){
     let tk=''; for(let i=0;i<24;i++){ const a=wlXY(40,i*15),b=wlXY(i%6?42:44.5,i*15); tk+=`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`; }
@@ -173,7 +173,7 @@ const WLC_EM = {
 const WLC_NA={ok:-78,wn:-78,al:80,off:-122};
 const WLC_OFF='<svg viewBox="0 0 24 24" width="13" height="13"><path d="M2.5 9a14 14 0 0 1 19 0M6 12.5a9 9 0 0 1 12 0M9.4 16a4 4 0 0 1 5.2 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="19.5" r="1.7" fill="currentColor"/><path d="M4 3l16 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 
-/* ---- per-style CSS ---- */
+/* per-style CSS */
 const WLC_CSS = {
 futuristic:()=>`
 ha-card::after{content:'';position:absolute;left:0;right:0;height:40%;top:-40%;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--lv) 8%,transparent),transparent);animation:wlscan 5s linear infinite;pointer-events:none}
@@ -283,7 +283,7 @@ class WaterLeakCard extends HTMLElement {
     this.c=Object.assign({style:'futuristic',lang:'it'},c,{sensors:ss,demo,battery_low:isFinite(bl)?bl:20});
     if(!this.shadowRoot){ this.attachShadow({mode:'open'});
       this.shadowRoot.addEventListener('click',e=>this._click(e));
-      this.shadowRoot.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('[data-e],.vb')){ e.preventDefault(); this._click(e); } });
+      this.shadowRoot.addEventListener('keydown',e=>{ if(e.repeat) return; if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('[data-e],.vb')){ e.preventDefault(); this._click(e); } });
     }
     this._k=null; this._d0=null; this._pv={}; this._dt={};
     if(this._h) this._render();
@@ -295,7 +295,7 @@ class WaterLeakCard extends HTMLElement {
   _go(){ if(!this._iv&&this.isConnected&&this._h) this._iv=setInterval(()=>this._render(),1000); }
   set hass(h){ this._h=h; if(!this.c) return; this._render(); this._go(); }
 
-  /* ---- readings ---- */
+  /* readings */
   _bat(s){
     if(s.battery===false||s._f) return null;
     const h=this._h; let id=s.battery;
@@ -329,31 +329,31 @@ class WaterLeakCard extends HTMLElement {
     return {o:d==='valve'||d==='cover'?(v==='open'||v==='opening'?true:v==='closed'||v==='closing'?false:null):v==='on'?true:v==='off'?false:null,mv:v==='opening'||v==='closing'};
   }
 
-  /* ---- actions ---- */
+  /* actions */
   _click(e){
     if(e.target.closest('.vb')){ e.stopPropagation(); this._press(); return; }
     const el=e.target.closest('[data-e]'); if(!el||!el.dataset.e||!this._h||!this._h.states[el.dataset.e]) return;
     const ev=new Event('hass-more-info',{bubbles:true,composed:true}); ev.detail={entityId:el.dataset.e}; this.dispatchEvent(ev);
   }
+  _vk(){ const v=this.c.valve,V=this._valve(Date.now()),s=this._h.states[v]||{}; return V&&(V.f?'d'+V.o:v+'|'+s.state+'|'+s.last_changed); }
   _press(){
-    const c=this.c,h=this._h,V=h&&this._valve(Date.now()); if(!V||V.o==null) return;
-    clearTimeout(this._at);
-    if(!this._arm){ this._arm=1; this._at=setTimeout(()=>{ this._arm=0; this._render(); },3000); }
-    else { this._arm=0; if(!V.f&&!c.demo){ const d=c.valve.split('.')[0];
-      if(d==='valve') h.callService('valve',V.o?'close_valve':'open_valve',{entity_id:c.valve});
-      else if(d==='cover') h.callService('cover',V.o?'close_cover':'open_cover',{entity_id:c.valve});
-      else h.callService(['switch','input_boolean','fan','light'].includes(d)?d:'homeassistant',V.o?'turn_off':'turn_on',{entity_id:c.valve}); } }
+    const c=this.c,h=this._h,V=h&&this._valve(Date.now()),A=this._arm; if(!V||V.o==null) return;
+    clearTimeout(this._at); this._arm=0;
+    if(!A){ this._arm={k:this._vk(),e:c.valve,o:V.o}; this._at=setTimeout(()=>{ this._arm=0; this._render(); },3000); }
+    else if(A.k===this._vk()&&!V.f&&!c.demo){ const d=A.e.split('.')[0],v=d==='valve'||d==='cover';
+      h.callService(v||['switch','input_boolean','fan','light'].includes(d)?d:'homeassistant',v?(A.o?'close_':'open_')+d:A.o?'turn_off':'turn_on',{entity_id:A.e}); }
     this._render();
   }
 
-  /* ---- view ---- */
+  /* view */
   _render(){
     const h=this._h,c=this.c; if(!h||!c) return;
+    if(this._arm&&this._arm.k!==this._vk()){ clearTimeout(this._at); this._arm=0; }
     const now=Date.now(),T=WLC_T[c.lang]||WLC_T.it,R=this._rows(now,T);
     const W=R.filter(r=>r.k==='w'),O=R.filter(r=>r.k==='o'),L=R.filter(r=>r.b&&r.b.lo);
     const lv=W.length?'al':O.length===R.length?'off':O.length||L.length?'wn':'ok',V=this._valve(now);
     const name=c.name!=null?String(c.name):T.title;
-    const k=JSON.stringify([c.style,c.lang,name,lv,R.map(r=>[r.e,r.n,r.ic,r.k,r.k==='w'?r.since:0,r.b&&[r.b.v,r.b.lo,r.b.ok]]),V&&[V.o,V.mv],this._arm]);
+    const k=JSON.stringify([c.style,c.lang,name,lv,R.map(r=>[r.e,r.n,r.ic,r.k,r.k==='w'?r.since:0,r.b&&[r.b.v,r.b.lo,r.b.ok]]),V&&[V.o,V.mv],!!this._arm]);
     if(k!==this._k){ this._k=k; this._paint(R,W,O,L,lv,V,name,T,now); }
     const tm=this.shadowRoot.getElementById('tm');
     if(tm&&W.length){ const v=wlDur(now-Math.min(...W.map(r=>r.since||now)),T); if(tm.textContent!==v) tm.textContent=v; }
