@@ -46,10 +46,10 @@ futuristic, industrial, sport and retro.
 
 ## Installation
 
-**Home Assistant Marketplace (2026.11 and newer):** Settings → Marketplace, search for *Water Leak Sensors Card* and install it.
-If it is not in the catalog yet, use **Add from link** with `https://github.com/airox2001/water-leak-sensors-card` (type: Dashboard).
+Search for **Water Leak Sensors Card** in HACS / Marketplace and install it:
 
-**HACS (2026.10 and older):** HACS → ⋮ → Custom repositories → `https://github.com/airox2001/water-leak-sensors-card`, category **Dashboard**, then install *Water Leak Sensors Card*.
+- **Home Assistant Marketplace (2026.11 and newer):** Settings → Marketplace, search for *Water Leak Sensors Card* and install it.
+- **HACS (2026.10 and older):** open HACS, search for *Water Leak Sensors Card* and download it.
 
 **Manual:** copy `water-leak-sensors-card.js` to `/config/www/` and add the resource `/local/water-leak-sensors-card.js` (JavaScript module) in Settings → Dashboards → Resources.
 
@@ -62,8 +62,7 @@ so existing dashboards must be updated once:
 1. **Change the type** in every card: `type: custom:water-leak-card` → `type: custom:water-leak-sensors-card`.
    All other options stay exactly the same.
 2. **Reinstall from the new repository:** in HACS / Marketplace remove *Water Leak Card* (old repository
-   `airox2001/water-leak-card`) and install *Water Leak Sensors Card*. Until it is in the catalog, add it as a
-   custom repository with the new URL `https://github.com/airox2001/water-leak-sensors-card` (category **Dashboard**).
+   `airox2001/water-leak-card`) and install *Water Leak Sensors Card* (search for it in HACS / Marketplace).
 3. **Manual install only:** the file and the resource change too: `/local/water-leak-card.js` →
    `/local/water-leak-sensors-card.js`. Remove the old resource, add the new one, then reload the browser.
 
@@ -100,7 +99,7 @@ If you pick the card from the card list instead, it starts with up to four of yo
 
 | Option | Default | Meaning |
 |---|---|---|
-| `entity` | required | The leak sensor, usually a `binary_sensor` with device class `moisture`. `on` (also `wet`, `detected`, `leak`, `true`) means water; `off` (or `dry`) means dry; anything else, such as `unavailable` or `unknown`, or an entity that does not exist, is shown as **Offline**. Tapping the tile opens its details |
+| `entity` | required | The leak sensor, usually a `binary_sensor` with device class `moisture`. `on` (also `wet`, `detected`, `leak`, `true`) means water; `off` (or `dry`) means dry; anything else, such as `unavailable` or `unknown`, is shown as **Offline**. An entity that does not exist (a typo, a renamed sensor) counts as offline too: its tile says **Not found** and *Entity not found: binary_sensor.xxx*, until the entity appears. Tapping the tile opens its details |
 | `name` | the sensor's name, shortened | Name shown on the tile. By default the card takes the sensor's name and drops words such as *leak*, *water*, *moisture*, *flood*, *wet*, *sensor* and *detector* (and the same words in Italian), so *Washing machine leak sensor* becomes *Washing machine* |
 | `icon` | guessed from the name | Drawing in the tile: `washer`, `dishwasher`, `sink`, `boiler`, `toilet` or `pipe`. Without it the card looks for words in the entity id and the name (*washing*, *washer*, *laundry*, *dishwasher*, *sink*, *boiler*, *heater*, *toilet*, *wc*, *bidet*, and the Italian ones); if none matches it draws a `pipe` |
 | `battery` | found by itself | Battery of the sensor: a sensor in %, a `binary_sensor` (`on` = low), or a sensor with a text state (`low`, `critical` or `empty` = low). `battery: false` hides it. Without this key the card tries `sensor.<name>_battery`, where `<name>` is the sensor's id without the ending `_water_leak`, `_leak`, `_moisture`, `_water`, `_flood` or `_wet` (so `binary_sensor.washing_machine_leak` → `sensor.washing_machine_battery`), then `sensor.<id>_battery`. If neither exists, no battery is shown |
@@ -148,8 +147,11 @@ valve: valve.main_water      # or cover.main_water, switch.water_valve, input_bo
 | `switch.*`, `input_boolean.*`, `fan.*`, `light.*` | `on` | `<domain>.turn_off` / `<domain>.turn_on` |
 | anything else | `on` | `homeassistant.turn_off` / `homeassistant.turn_on` |
 
-The first tap on the button only arms it (*Tap again to confirm*, for 3 seconds); the second tap sends the command.
-While the valve is `opening` or `closing` the card says *Moving*; if it is unavailable the button is greyed out.
+The first tap on the button only arms it (*Tap again to confirm*, for 3 seconds); the second tap sends the command
+chosen by the first tap. If the valve changes state in between (for example an automation closes it), the confirmation
+is cancelled and nothing is sent.
+While the valve is `opening` or `closing` the card says *Moving*; if it is unavailable the button is greyed out
+(if the `valve` entity does not exist, the bar says *Not found*).
 
 ### Demo mode
 
@@ -219,17 +221,16 @@ d'occhio, in **quattro stili**: futuristico, industriale, sport e retrò.
 - Con `valve`, la barra dell'**acqua** con il tasto **Chiudi acqua / Apri acqua**: il primo tocco chiede conferma, il secondo manda il comando
 - Con `demo: true` fa vedere una perdita finta in un giro di 24 secondi (per i video), senza mai comandare niente
 - Toccando una casella si aprono i dettagli del sensore in Home Assistant
+- Se un sensore non esiste (errore di battitura o sensore rinominato) la sua casella scrive *Entità non trovata: binary_sensor.xxx*
 
-**Installazione:** Impostazioni → Marketplace, cerca *Water Leak Sensors Card* e installala.
-Se non c'è ancora, aggiungila da link (**Add from link**) con `https://github.com/airox2001/water-leak-sensors-card` (tipo: Dashboard).
-Con HACS (Home Assistant 2026.10 e precedenti): HACS → ⋮ → Repository personalizzati, stesso link, categoria **Dashboard**.
+**Installazione:** cerca **Water Leak Sensors Card** in HACS / Marketplace e installala
+(Impostazioni → Marketplace da Home Assistant 2026.11; con HACS, nelle versioni precedenti, apri HACS e cercala).
 
 **Aggiornare dalla 1.x (Water Leak Card):** dalla versione 2.0.0 la scheda si chiama **Water Leak Sensors Card**
 (il nome `water-leak-card` appartiene a un'altra scheda del catalogo HACS) e il vecchio nome non funziona più:
 
 1. In ogni scheda cambia il tipo: `type: custom:water-leak-card` → `type: custom:water-leak-sensors-card`; le altre opzioni restano uguali.
-2. In HACS / Marketplace rimuovi *Water Leak Card* e installa *Water Leak Sensors Card*; finché non è nel catalogo
-   aggiungila come repository personalizzato con `https://github.com/airox2001/water-leak-sensors-card` (categoria **Dashboard**).
+2. In HACS / Marketplace rimuovi *Water Leak Card*, poi cerca e installa *Water Leak Sensors Card*.
 3. Solo installazione manuale: la risorsa cambia da `/local/water-leak-card.js` a `/local/water-leak-sensors-card.js`.
 
 **Configurazione:** nella dashboard Aggiungi scheda → Manuale, poi incolla:
@@ -257,4 +258,4 @@ The Orbitron, Rajdhani and Righteous fonts (latin subset) are embedded in `water
 
 ## License
 
-MIT (code), see [LICENSE](LICENSE). The embedded fonts: SIL Open Font License 1.1, see [OFL.txt](OFL.txt).
+MIT for the code (see [LICENSE](LICENSE)), SIL Open Font License 1.1 for the fonts (see [OFL.txt](OFL.txt)).
